@@ -1,55 +1,104 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    // --- 1. DATOS SIMULADOS ---
-    // En una aplicación real, esta función cargaría los datos desde una API.
+    /* ========================================= */
+    /* 1. ESTADO GLOBAL Y DATOS SIMULADOS        */
+    /* (Propiedades del Mentor ordenadas por la vista) */
+    /* ========================================= */
+
+    let isAuthenticated = false; 
+    let userName = 'Invitado';   
+
     const getMentorsData = () => [
-        { id: 1, name: 'Ana Rodríguez', specialty: 'Desarrollo Web', career: 'Ingeniería de Sistemas', rating: 4.8 },
-        { id: 2, name: 'Carlos Pérez', specialty: 'Marketing Digital', career: 'Comunicación', rating: 4.5 },
-        { id: 3, name: 'Laura Gómez', specialty: 'Diseño Gráfico', career: 'Diseño Multimedia', rating: 4.9 },
-        { id: 4, name: 'Juan Díaz', specialty: 'Contabilidad', career: 'Finanzas', rating: 4.2 },
+        { 
+            id: 1, 
+            name: 'Ana Rodríguez', // 1. Nombre
+            career: 'Ingeniería de Sistemas', // 2. Carrera/Título
+            specialty: 'Desarrollo Web', // 3. Especialidad
+            rating: 4.8 // 4. Puntuación
+        },
+        { 
+            id: 2, 
+            name: 'Carlos Pérez', 
+            career: 'Comunicación', 
+            specialty: 'Marketing Digital', 
+            rating: 4.5 
+        },
+        { 
+            id: 3, 
+            name: 'Laura Gómez', 
+            career: 'Diseño Multimedia', 
+            specialty: 'Diseño Gráfico', 
+            rating: 4.9 
+        },
+        { 
+            id: 4, 
+            name: 'Juan Díaz', 
+            career: 'Finanzas', 
+            specialty: 'Contabilidad', 
+            rating: 4.2 
+        },
     ];
 
     const mockMentors = getMentorsData();
     const specialties = [...new Set(mockMentors.map(m => m.specialty))];
-    let currentRatingValue = 0; // Almacena la valoración seleccionada por el usuario.
+    let currentRatingValue = 0; 
 
-    // --- 2. CACHE DE ELEMENTOS DEL DOM ---
+
+    /* ========================================= */
+    /* 2. CACHE DE ELEMENTOS DEL DOM             */
+    /* ========================================= */
+    
     const DOM = {
+        // --- SECCIÓN CENTRAL (Mentores y Búsqueda) ---
         mentorsList: document.getElementById('mentorsList'),
         filterSelect: document.getElementById('filterSelect'),
         searchInput: document.getElementById('searchInput'),
-        btnGoogle: document.getElementById('btn-google'),
-        btnCreateProfile: document.getElementById('btn-create-profile'),
-        modalTpl: document.getElementById('modalTpl'),
+        
+        // --- SECCIÓN DERECHA (Solicitar y Valorar) ---
         selectMentor: document.getElementById('selectMentor'),
         ratingMentor: document.getElementById('ratingMentor'),
         btnRequest: document.getElementById('btn-request'),
         btnSubmitRating: document.getElementById('btn-submit-rating'),
-        ratingStarsContainer: document.getElementById('ratingStars')
+        ratingStarsContainer: document.getElementById('ratingStars'),
+        
+        // --- CABECERA Y LAYOUT (Autenticación) ---
+        authContainer: document.getElementById('authContainer'), 
+        authMessage: document.getElementById('authMessage'), 
+        welcomeScreen: document.getElementById('welcomeScreen'), 
+        appContent: document.getElementById('appContent'),
+
+        // --- MODALES (Utilidades) ---
+        modalTpl: document.getElementById('modalTpl'),
+        registerModalTpl: document.getElementById('registerModalTpl'), 
     };
     
-    // --- 3. FUNCIONES DE UTILIDAD (Modal, etc.) ---
 
-    /** Muestra un modal dinámico con cierre robusto */
-    function showModal(title, message) {
-        if (!DOM.modalTpl) return;
+    /* ========================================= */
+    /* 3. UTILIDADES DE LA INTERFAZ (MODALES)    */
+    /* ========================================= */
+    
+    /** Muestra un modal dinámico (informativo o formulario de registro) */
+    function showModal(title, message, isForm = false) {
+        const template = isForm ? DOM.registerModalTpl : DOM.modalTpl;
+        if (!template) return;
         
-        const clone = document.importNode(DOM.modalTpl.content, true);
+        const clone = document.importNode(template.content, true);
         const modalElement = clone.querySelector('.modal-backdrop');
         const contentDiv = modalElement.querySelector('#modalContent');
         const closeModalBtn = modalElement.querySelector('#closeModal');
 
-        contentDiv.innerHTML = `<h3>${title}</h3><p>${message}</p>`;
+        if (!isForm) {
+            contentDiv.innerHTML = `<h3>${title}</h3><p>${message}</p>`;
+        }
         
         document.body.appendChild(modalElement);
-        // Usar clase para animación en CSS si es necesario
         modalElement.style.display = 'flex'; 
 
         const closeModal = () => modalElement.remove();
 
         closeModalBtn.addEventListener('click', closeModal);
 
-        // Cierre al presionar ESC (se escucha en el documento)
+        // Cierre robusto (ESC y click fuera)
         document.addEventListener('keydown', function handleEscape(e) {
             if (e.key === 'Escape') {
                 closeModal();
@@ -57,45 +106,53 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Cierre al hacer clic fuera del modal
         modalElement.addEventListener('click', (e) => {
             if (e.target === modalElement) closeModal();
         });
+
+        return { modalElement, closeModal };
     }
 
-    // --- 4. FUNCIONES DE RENDERIZADO ---
 
-    /** Renderiza el HTML para mostrar las estrellas de un mentor */
+    /* ========================================= */
+    /* 4. FUNCIONES DE RENDERIZADO               */
+    /* ========================================= */
+
+    /** Renderiza las estrellas de valoración de un mentor */
     const renderStarsDisplay = (rating) => {
         let starsHtml = '';
         for (let i = 1; i <= 5; i++) {
-            // Usar 'star' de Material Icons
             const isFilled = i <= Math.round(rating); 
             const starClass = isFilled ? 'filled' : '';
-            // Se usa i <= rating - 0.5 para el relleno parcial si se desea, pero aquí es un redondeo simple
             starsHtml += `<span class="material-icons star ${starClass}">star</span>`;
         }
         return starsHtml;
     };
 
-
-    /** Genera el HTML de la tarjeta de un mentor */
+    /** Genera la tarjeta HTML de un mentor */
     function createMentorCard(mentor) {
+        // La clase 'text-center' se agrega al contenedor principal 'mentor-card'
+        const buttonText = isAuthenticated ? 'Contactar' : 'Iniciar Sesión para Contactar';
+        const buttonClass = isAuthenticated ? 'btn-primary' : 'btn-disabled'; 
+        const buttonDisabled = isAuthenticated ? '' : 'disabled'; 
+        
         return `
-            <div class="mentor-card">
+            <div class="mentor-card text-center">
                 <h4>${mentor.name}</h4>
                 <p class="muted">${mentor.career}</p>
                 <p><strong>Especialidad:</strong> ${mentor.specialty}</p>
-                <div class="rating-display">
+                <div class="rating-display centered-stars">
                     ${renderStarsDisplay(mentor.rating)} 
                     <span class="muted">(${mentor.rating})</span>
                 </div>
-                <button class="btn btn-primary full-width" data-mentor-id="${mentor.id}">Contactar</button>
+                <button class="btn full-width ${buttonClass}" data-mentor-id="${mentor.id}" ${buttonDisabled}>
+                    ${buttonText}
+                </button>
             </div>
         `;
     }
 
-    /** Renderiza la lista de mentores en el contenedor */
+    /** Renderiza la lista completa de mentores */
     function renderMentors(mentors) {
         if (!DOM.mentorsList) return;
         DOM.mentorsList.innerHTML = '';
@@ -110,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /** Llena los selects (filtros y formularios) */
+    /** Llena los selectores de filtros (Búsqueda) y formularios (Solicitar/Valorar) */
     function populateSelects() {
         // Llenar el filtro de especialidad
         specialties.forEach(spec => {
@@ -120,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (DOM.filterSelect) DOM.filterSelect.appendChild(option);
         });
 
-        // Llenar los selects de formularios
+        // Llenar los selects de formularios de mentoría y valoración
         mockMentors.forEach(mentor => {
             const option = document.createElement('option');
             option.value = mentor.id;
@@ -130,9 +187,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- 5. LÓGICA DE INTERACCIÓN ---
 
-    /** Lógica de búsqueda y filtrado */
+    /* ========================================= */
+    /* 5. LÓGICA DE INTERACCIÓN PRINCIPAL        */
+    /* (Búsqueda, Filtro, Rating Star)           */
+    /* ========================================= */
+
+    /** Lógica de búsqueda y filtrado de mentores */
     function filterAndSearch() {
         if (!DOM.searchInput || !DOM.filterSelect) return;
         
@@ -152,22 +213,23 @@ document.addEventListener('DOMContentLoaded', () => {
         renderMentors(filtered);
     }
 
-    /** Inicializa el sistema interactivo de valoración por estrellas */
+    /** Inicializa el sistema interactivo de valoración por estrellas (Sección Valorar Mentoría) */
     function initRatingSystem() {
         if (!DOM.ratingStarsContainer) return;
         
-        // Generar las 5 estrellas
-        for (let i = 1; i <= 5; i++) {
-            const star = document.createElement('span');
-            star.classList.add('star', 'material-icons');
-            star.textContent = 'star';
-            star.dataset.value = i;
-            DOM.ratingStarsContainer.appendChild(star);
+        // Generar las 5 estrellas (Solo si no existen)
+        if (DOM.ratingStarsContainer.children.length === 0) {
+            for (let i = 1; i <= 5; i++) {
+                const star = document.createElement('span');
+                star.classList.add('star', 'material-icons');
+                star.textContent = 'star';
+                star.dataset.value = i;
+                DOM.ratingStarsContainer.appendChild(star);
+            }
         }
 
         const stars = DOM.ratingStarsContainer.querySelectorAll('.star');
 
-        // Función para actualizar el color visual de las estrellas
         const updateStarsVisual = (value) => {
             stars.forEach(star => {
                 star.classList.remove('filled');
@@ -176,83 +238,214 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         };
-
-        // Eventos de interacción:
         
-        // 1. Hover: Previsualización
+        // Eventos de rating
         DOM.ratingStarsContainer.addEventListener('mouseover', (e) => {
             if (e.target.classList.contains('star')) {
                 updateStarsVisual(parseInt(e.target.dataset.value));
             }
         });
-
-        // 2. Mouseout: Volver al valor seleccionado
         DOM.ratingStarsContainer.addEventListener('mouseout', () => {
             updateStarsVisual(currentRatingValue); 
         });
-
-        // 3. Click: Fijar el valor
         DOM.ratingStarsContainer.addEventListener('click', (e) => {
             if (e.target.classList.contains('star')) {
                 currentRatingValue = parseInt(e.target.dataset.value);
                 updateStarsVisual(currentRatingValue); 
-                console.log("Valoración seleccionada:", currentRatingValue);
             }
         });
     }
 
-    // --- 6. ASIGNACIÓN DE EVENTOS ---
+
+    /* ========================================= */
+    /* 6. MANEJADORES DE ACCIONES AUTENTICADAS   */
+    /* (Solicitar, Valorar, Contactar)           */
+    /* ========================================= */
+
+    /** Maneja el envío del formulario de solicitud de mentoría */
+    const handleRequestMentorship = () => {
+        if (!isAuthenticated) return showModal("Acceso Denegado", "Debes iniciar sesión para enviar una solicitud de mentoría.");
+            
+        const mentorId = DOM.selectMentor.value;
+        const date = document.getElementById('sessionDate').value;
+        const mentor = mockMentors.find(m => m.id == mentorId);
+
+        if (mentorId && date) {
+            showModal("Solicitud Enviada", `Solicitud de sesión enviada a ${mentor.name} para el ${new Date(date).toLocaleString()}.`);
+        } else {
+            showModal("Error", "Por favor, selecciona un mentor y una fecha/hora.");
+        }
+    };
+
+    /** Maneja el envío del formulario de valoración de un mentor */
+    const handleSubmitRating = () => {
+        if (!isAuthenticated) return showModal("Acceso Denegado", "Debes iniciar sesión para enviar una valoración.");
+
+        const mentorId = DOM.ratingMentor.value;
+        const comment = document.getElementById('ratingComment').value;
+        const mentor = mockMentors.find(m => m.id == mentorId);
+        
+        if (mentorId && comment && currentRatingValue > 0) {
+            showModal("Valoración Enviada", `Valoración de ${currentRatingValue} estrellas enviada para ${mentor.name}.`);
+        } else {
+            showModal("Error", "Por favor, selecciona un mentor, puntúa con estrellas y escribe un comentario.");
+        }
+    };
+
+    /** Maneja el clic en el botón 'Contactar' de la tarjeta de mentor */
+    const handleContactMentor = (e) => {
+        const button = e.target.closest('.btn');
+        if (button && button.dataset.mentorId) {
+            if (!isAuthenticated) {
+                showModal("Acceso Denegado", "Debes iniciar sesión para contactar a un mentor.");
+                return; 
+            }
+            const mentor = mockMentors.find(m => m.id == button.dataset.mentorId);
+            showModal("Contactar Mentor", `Simulación: Redirigiendo a un chat con ${mentor.name}.`);
+        }
+    };
+
+
+    /* ========================================= */
+    /* 7. MANEJADORES DE AUTENTICACIÓN           */
+    /* ========================================= */
+    
+    const handleGoogleAuth = () => {
+        showModal("Iniciar Sesión", "Simulación: Redirigiendo a Google Auth. ¡Sesión iniciada!");
+        isAuthenticated = true; 
+        userName = "Google User"; 
+        updateAuthState();
+    };
+
+    /** Manejador para crear un perfil (Muestra y procesa el formulario modal) */
+    const handleCreateProfile = () => {
+        const { modalElement, closeModal } = showModal("Crear Perfil", "", true); 
+        
+        const registerForm = modalElement.querySelector('#registerForm');
+
+        registerForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            
+            // Recoger datos (Nombre, Email, etc.)
+            const firstName = registerForm.querySelector('#regName').value.trim();
+            const email = registerForm.querySelector('#regEmail').value.trim();
+            const age = registerForm.querySelector('#regAge').value.trim();
+            const birthYear = registerForm.querySelector('#regYear').value.trim();
+            
+            if (firstName && email && age && birthYear) {
+                // Simular registro exitoso
+                showModal("Registro Exitoso", `¡Bienvenido ${firstName}! Tu perfil ha sido creado. Ahora estás logueado y listo para comenzar.`);
+                
+                // Iniciar sesión y actualizar estado
+                isAuthenticated = true; 
+                userName = firstName; 
+                closeModal(); 
+                updateAuthState(); 
+            } else {
+                showModal("Error de Registro", "Por favor, completa todos los campos obligatorios (*).");
+            }
+        });
+    };
+    
+    const handleSignOut = () => {
+        showModal("Cerrar Sesión", "Has cerrado tu sesión.");
+        isAuthenticated = false; 
+        userName = 'Invitado';
+        updateAuthState();
+    };
+
+
+    /* ========================================= */
+    /* 8. GESTIÓN DEL ESTADO DE LA INTERFAZ (UI) */
+    /* ========================================= */
+
+    /** Función principal para actualizar la interfaz según el estado de autenticación */
+    function updateAuthState() {
+        if (!DOM.authContainer || !DOM.authMessage || !DOM.welcomeScreen || !DOM.appContent) return;
+
+        // 1. CONTROL DE VISIBILIDAD DE PÁGINA
+        if (isAuthenticated) {
+            DOM.welcomeScreen.style.display = 'none';
+            DOM.appContent.style.display = 'block'; 
+        } else {
+            DOM.welcomeScreen.style.display = 'flex'; 
+            DOM.appContent.style.display = 'none';
+        }
+
+        // 2. INYECTAR BOTONES DE CABECERA
+        if (isAuthenticated) {
+            DOM.authContainer.innerHTML = `
+                <span class="auth-greeting">¡Bienvenido/a, ${userName}!</span>
+                <button id="btn-sign-out" class="btn btn-secondary">Cerrar Sesión</button>
+            `;
+            DOM.authMessage.textContent = `Tu perfil de ${userName} está activo. ¡Encuentra a tu mentor!`;
+        } else {
+            DOM.authContainer.innerHTML = `
+                <button id="btn-create-profile" class="btn btn-secondary ghost">
+                    <i class="material-icons">person_add</i> Crear perfil
+                </button>
+                <button id="btn-google" class="btn btn-primary">
+                    <i class="material-icons">login</i> Iniciar con Google
+                </button>
+            `;
+            DOM.authMessage.textContent = 'Inicia sesión para interactuar.';
+        }
+        
+        // 3. RE-ADJUNTAR LISTENERS de Autenticación
+        const newBtnSignOut = document.getElementById('btn-sign-out');
+        const newBtnGoogle = document.getElementById('btn-google');
+        const newBtnCreateProfile = document.getElementById('btn-create-profile');
+
+        if (newBtnSignOut) {
+            newBtnSignOut.addEventListener('click', handleSignOut);
+        }
+        if (newBtnGoogle) {
+            newBtnGoogle.addEventListener('click', handleGoogleAuth);
+        }
+        if (newBtnCreateProfile) {
+            newBtnCreateProfile.addEventListener('click', handleCreateProfile);
+        }
+
+        // 4. ACTUALIZAR ESTADO DE LA APLICACIÓN
+        renderMentors(mockMentors); 
+        
+        // Desactivar formularios si no está logueado
+        if (DOM.btnRequest) DOM.btnRequest.disabled = !isAuthenticated;
+        if (DOM.btnSubmitRating) DOM.btnSubmitRating.disabled = !isAuthenticated;
+
+        if (isAuthenticated) {
+            filterAndSearch();
+        }
+    }
+
+
+    /* ========================================= */
+    /* 9. ASIGNACIÓN INICIAL DE EVENTOS          */
+    /* ========================================= */
     
     function attachEventListeners() {
-        // Autenticación
-        DOM.btnGoogle?.addEventListener('click', () => showModal("Iniciar Sesión", "Simulación: Redirigiendo a Google Auth."));
-        DOM.btnCreateProfile?.addEventListener('click', () => showModal("Crear Perfil", "Simulación: Redirigiendo a la página de registro."));
-        
-        // Búsqueda y Filtro
+        // Eventos de Filtros y Búsqueda
         DOM.searchInput?.addEventListener('input', filterAndSearch);
         DOM.filterSelect?.addEventListener('change', filterAndSearch);
 
-        // Solicitud de Mentoría
-        DOM.btnRequest?.addEventListener('click', () => {
-            const mentorId = DOM.selectMentor.value;
-            const date = document.getElementById('sessionDate').value;
-            if (mentorId && date) {
-                showModal("Solicitud Enviada", `Solicitud para el mentor ID ${mentorId} el ${new Date(date).toLocaleString()}.`);
-            } else {
-                showModal("Error", "Por favor, selecciona un mentor y una fecha/hora.");
-            }
-        });
+        // Eventos de Solicitud y Valoración (Formularios)
+        DOM.btnRequest?.addEventListener('click', handleRequestMentorship);
+        DOM.btnSubmitRating?.addEventListener('click', handleSubmitRating);
 
-        // Envío de Valoración
-        DOM.btnSubmitRating?.addEventListener('click', () => {
-            const mentorId = DOM.ratingMentor.value;
-            const comment = document.getElementById('ratingComment').value;
-            
-            if (mentorId && comment && currentRatingValue > 0) {
-                showModal("Valoración Enviada", `Valoración de ${currentRatingValue} estrellas para el mentor ID ${mentorId}.`);
-            } else {
-                showModal("Error", "Por favor, selecciona un mentor, puntúa con estrellas y escribe un comentario.");
-            }
-        });
-
-        // Delegación de eventos para 'Contactar' en la lista de mentores
-        DOM.mentorsList?.addEventListener('click', (e) => {
-            const button = e.target.closest('.btn-primary');
-            if (button && button.dataset.mentorId) {
-                const mentor = mockMentors.find(m => m.id == button.dataset.mentorId);
-                showModal("Contactar Mentor", `Mensaje preparado para ${mentor.name}. Debes iniciar sesión para continuar.`);
-            }
-        });
+        // Evento de Contacto (Delegación en la lista de mentores)
+        DOM.mentorsList?.addEventListener('click', handleContactMentor);
     }
 
-    // --- 7. INICIALIZACIÓN ---
+
+    /* ========================================= */
+    /* 10. FUNCIÓN DE ARRANQUE                   */
+    /* ========================================= */
     
-    /** Función principal de arranque */
     function initializeApp() {
-        populateSelects(); // Llena los desplegables
-        renderMentors(mockMentors); // Muestra los mentores
-        initRatingSystem(); // Inicializa el sistema de estrellas
-        attachEventListeners(); // Asigna todos los escuchadores de eventos
+        populateSelects(); 
+        initRatingSystem(); 
+        attachEventListeners(); 
+        updateAuthState(); // Inicia el flujo de autenticación/interfaz
     }
 
     initializeApp();

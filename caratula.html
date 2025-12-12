@@ -1,142 +1,246 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>HELP ME | Home</title>
-  <meta name="description" content="Mentoría entre Estudiantes - Conecta estudiantes con mentores." />
-  
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HELP ME | Inicio</title>
+    <meta name="description" content="Mentoría entre Estudiantes - Conecta estudiantes con mentores." />
 
-  <link rel="stylesheet" href="estilos.css">
+    <!-- Íconos -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+
+    <!-- Estilos -->
+    <link rel="stylesheet" href="estilos.css">
 </head>
 
 <body>
-  <div class="container">
+<div class="container">
 
+    <!-- =============================== -->
+    <!-- CABECERA                        -->
+    <!-- =============================== -->
     <header>
-      <div class="brand">
-        <div class="logo" aria-hidden="true">ME</div>
-        <div>
-          <h1>Mentoría entre Estudiantes</h1>
-          <p class="lead">Conecta estudiantes de ciclos iniciales con mentores de ciclos avanzados.</p>
+        <div class="brand">
+            <div class="logo" aria-hidden="true">ME</div>
+
+            <div>
+                <h1>Mentoría entre Estudiantes</h1>
+                <p class="lead">Conecta estudiantes de ciclos iniciales con mentores de ciclos avanzados.</p>
+            </div>
         </div>
-      </div>
 
-      <nav aria-label="Navegación principal">
-         </nav>
+        <nav aria-label="Navegación principal">
+            <p id="authMessage" class="lead"></p>
+        </nav>
 
-      <div class="actions">
-        <button class="btn btn-primary" id="btn-google">
-          <i class="material-icons">login</i> Iniciar con Google
-        </button>
-        <button class="btn btn-secondary ghost" id="btn-create-profile">
-          <i class="material-icons">person_add</i> Crear perfil
-        </button>
-      </div>
+        <div class="actions" id="authContainer"></div>
     </header>
 
-    <main class="grid">
 
-      <section aria-label="Explorar mentores">
+    <!-- =============================== -->
+    <!-- PANTALLA DE BIENVENIDA          -->
+    <!-- =============================== -->
+    <section id="welcomeScreen" class="full-page-card" style="display: none;">
+        <div class="card intro-card">
+            <h2>Bienvenido a Mentoría entre Estudiantes</h2>
+            <p>Conéctate con mentores de ciclos avanzados para recibir ayuda en tus cursos.</p>
 
-        <div class="card search-card" role="region" aria-label="Buscar mentores">
+            <div class="auth-options">
+                <p>Por favor, <strong>Inicia Sesión</strong> o <strong>Crea un Perfil</strong> para comenzar a buscar mentores.</p>
+            </div>
 
-          <div class="search-row">
-            <i class="material-icons search-icon">search</i>
-            <input 
-              type="text" 
-              id="searchInput"
-              placeholder="Buscar por especialidad, carrera o palabra clave"
-              aria-label="Buscar mentores"
-            />
-            
-            <select id="filterSelect" aria-label="Filtrar por especialidad">
-              <option value="">Todas las especialidades</option>
-            </select>
-          </div>
+            <div class="info-teaser">
+                <h3><i class="material-icons">people</i> ¿Por qué unirte?</h3>
+                <ul>
+                    <li>Acceso a mentores verificados.</li>
+                    <li>Agenda sesiones con Google Calendar.</li>
+                    <li>Recibe ayuda personalizada en tu especialidad.</li>
+                </ul>
+            </div>
         </div>
-        
-        <h3>Mentores destacados</h3>
-        <div class="mentors" id="mentorsList" aria-live="polite">
-          </div>
+    </section>
 
 
-        <div class="card info-card">
-          <h3><i class="material-icons">lightbulb</i> Casos de uso</h3>
-          <ol>
-            <li>Un estudiante busca y contacta un mentor.</li>
-            <li>Un mentor acepta una solicitud y programan una sesión.</li>
-            <li>El aprendiz deja una valoración sobre la mentoría recibida.</li>
-          </ol>
-        </div>
+    <!-- =============================== -->
+    <!-- CONTENIDO PRINCIPAL             -->
+    <!-- =============================== -->
+    <div id="appContent" style="display: none;">
 
-      </section>
+        <main class="grid">
 
-      <aside class="sidebar">
+            <!-- =============================== -->
+            <!-- COLUMNA IZQUIERDA (Mentores)    -->
+            <!-- =============================== -->
+            <section aria-label="Explorar mentores">
 
-        <div class="card section" aria-label="Agenda y próximas sesiones">
-          <h3><i class="material-icons">event</i> Agenda</h3>
-          <p class="muted">Futuras sesiones programadas</p>
-          <ul id="upcoming">
-             </ul>
-          <button class="ghost full-width">Ver calendario completo</button>
-        </div>
+                <!-- Buscador -->
+                <div class="card search-card" role="region" aria-label="Buscar mentores">
+                    <div class="search-row">
+                        <i class="material-icons search-icon">search</i>
 
-        <div class="card section" aria-label="Crear solicitud de mentoría">
-          <h3><i class="material-icons">send</i> Solicitar mentoría</h3>
+                        <input 
+                            type="text"
+                            id="searchInput"
+                            placeholder="Buscar por especialidad, carrera o palabra clave"
+                            aria-label="Buscar mentores"
+                        />
 
-          <label for="selectMentor">Selecciona un mentor</label>
-          <select id="selectMentor"></select>
+                        <select id="filterSelect" aria-label="Filtrar por especialidad">
+                            <option value="">Todas las especialidades</option>
+                        </select>
+                    </div>
+                </div>
 
-          <label for="sessionDate">Fecha y hora</label>
-          <input type="datetime-local" id="sessionDate" />
+                <h3>Mentores destacados</h3>
 
-          <button class="btn btn-success full-width" id="btn-request">Enviar solicitud</button>
+                <div class="mentors" id="mentorsList" aria-live="polite"></div>
 
-          <p class="muted small-text">
-            Al aceptar, el mentor podrá confirmar y crear el evento en Google Calendar.
-          </p>
-        </div>
+            </section>
 
-        <div class="card section" aria-label="Dejar valoración">
-          <h3><i class="material-icons">star</i> Valorar mentoría</h3>
 
-          <label for="ratingMentor">Escoge mentor</label>
-          <select id="ratingMentor"></select>
+            <!-- =============================== -->
+            <!-- COLUMNA DERECHA (Sidebar)       -->
+            <!-- =============================== -->
+            <aside class="sidebar">
 
-          <label>Puntaje</label>
-          <div id="ratingStars" class="stars" role="radiogroup" aria-label="Puntuar con estrellas">
-             </div>
+                <!-- Agenda -->
+                <div class="card section" aria-label="Agenda y próximas sesiones">
+                    <h3><i class="material-icons">event</i> Agenda</h3>
+                    <p class="muted">Futuras sesiones programadas</p>
 
-          <label for="ratingComment">Comentario</label>
-          <textarea id="ratingComment" rows="3"></textarea>
+                    <ul id="upcoming"></ul>
 
-          <button class="btn btn-primary full-width" id="btn-submit-rating">Enviar valoración</button>
-        </div>
+                    <button class="ghost full-width">Ver calendario completo</button>
+                </div>
 
-      </aside>
-    </main>
+                <!-- Solicitar mentoría -->
+                <div class="card section" aria-label="Crear solicitud de mentoría">
+                    <h3><i class="material-icons">send</i> Solicitar mentoría</h3>
 
+                    <label for="selectMentor">Selecciona un mentor</label>
+                    <select id="selectMentor"></select>
+
+                    <label for="sessionDate">Fecha y hora</label>
+                    <input type="datetime-local" id="sessionDate" />
+
+                    <button class="btn btn-success full-width" id="btn-request">
+                        Enviar solicitud
+                    </button>
+                </div>
+
+                <!-- Valorar mentoría -->
+                <div class="card section" aria-label="Dejar valoración">
+                    <h3><i class="material-icons">star</i> Valorar mentoría</h3>
+
+                    <label for="ratingMentor">Escoge mentor</label>
+                    <select id="ratingMentor"></select>
+
+                    <label>Puntaje</label>
+                    <div id="ratingStars" class="stars" role="radiogroup" aria-label="Puntuar con estrellas"></div>
+
+                    <label for="ratingComment">Comentario</label>
+                    <textarea id="ratingComment" rows="3"></textarea>
+
+                    <button class="btn btn-primary full-width" id="btn-submit-rating">
+                        Enviar valoración
+                    </button>
+                </div>
+
+                <!-- Casos de uso -->
+                <div class="card info-card">
+                    <h3><i class="material-icons">lightbulb</i> Casos de uso</h3>
+                    <ol>
+                        <li>Un estudiante busca y contacta un mentor.</li>
+                        <li>Un mentor acepta una solicitud y programan una sesión.</li>
+                        <li>El aprendiz deja una valoración sobre la mentoría recibida.</li>
+                    </ol>
+                </div>
+
+            </aside>
+
+        </main>
+    </div>
+
+
+    <!-- =============================== -->
+    <!-- PIE DE PÁGINA                   -->
+    <!-- =============================== -->
     <footer>
-      <p>&copy; 2025 Mentoría entre Estudiantes. Diseño responsivo y accesible.</p>
-      <a href="#">Privacidad</a> | <a href="#">Términos</a>
+        <p>&copy; 2025 Mentoría entre Estudiantes. Diseño responsivo y accesible.</p>
+        <a href="#">Privacidad</a> | <a href="#">Términos</a>
     </footer>
 
-  </div>
+</div>
 
-  <template id="modalTpl">
+
+<!-- =============================== -->
+<!-- MODAL GENERAL                  -->
+<!-- =============================== -->
+<template id="modalTpl">
     <div class="modal-backdrop" role="dialog" aria-modal="true">
-      <div class="card modal">
-        <button class="ghost close-modal" id="closeModal" aria-label="Cerrar ventana modal">
-            <i class="material-icons">close</i>
-        </button>
-        <div id="modalContent"></div>
-      </div>
-    </div>
-  </template>
+        <div class="card modal">
+            <button class="ghost close-modal" id="closeModal" aria-label="Cerrar ventana modal">
+                <i class="material-icons">close</i>
+            </button>
 
-  <script src="script.js"></script>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+</template>
+
+
+<!-- =============================== -->
+<!-- MODAL DE REGISTRO               -->
+<!-- =============================== -->
+<template id="registerModalTpl">
+    <div class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="card modal">
+
+            <button class="ghost close-modal" id="closeModal" aria-label="Cerrar ventana modal">
+                <i class="material-icons">close</i>
+            </button>
+
+            <div id="modalContent">
+                <h3>Crear Nuevo Perfil</h3>
+
+                <form id="registerForm">
+
+                    <div class="grid-form">
+                        <label for="regName">Nombre(s) *</label>
+                        <input type="text" id="regName" required>
+
+                        <label for="regLastName">Apellido(s)</label>
+                        <input type="text" id="regLastName">
+                    </div>
+
+                    <label for="regEmail">Correo Electrónico *</label>
+                    <input type="email" id="regEmail" required>
+
+                    <div class="grid-form-small">
+                        <label for="regAge">Edad *</label>
+                        <input type="number" id="regAge" required min="10" max="99">
+
+                        <label for="regYear">Año de Nacimiento *</label>
+                        <input type="number" id="regYear" required min="1900" max="2025">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary full-width">
+                        <i class="material-icons">person_add</i> Registrar y Continuar
+                    </button>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</template>
+
+
+<!-- =============================== -->
+<!-- SCRIPTS                         -->
+<!-- =============================== -->
+<script src="script.js"></script>
+
 </body>
 </html>
 

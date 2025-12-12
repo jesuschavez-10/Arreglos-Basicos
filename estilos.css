@@ -1,30 +1,33 @@
 /* ========================================= */
-/* 1. VARIABLES Y RESET PROFESIONAL */
+/* 1. VARIABLES Y RESET BÁSICO */
 /* ========================================= */
 :root {
-    --color-primary: #5c6bc0; /* Azul suave (similar a Material Design) */
-    --color-primary-dark: #3f51b5; /* Azul oscuro para hover */
-    --color-secondary: #90a4ae; /* Gris azulado (secundario) */
-    --color-success: #4caf50; /* Verde para acciones positivas */
-    --color-warning: #ffb300; /* Amarillo para rating/alerta */
+    /* Paleta de Colores */
+    --color-primary: #5c6bc0;     /* Azul suave */
+    --color-primary-dark: #3f51b5; /* Azul oscuro (hover) */
+    --color-secondary: #90a4ae;   /* Gris azulado */
+    --color-success: #4caf50;     /* Verde */
+    --color-warning: #ffb300;     /* Amarillo (rating) */
 
-    --color-background: #f4f6f9; /* Fondo muy claro y sutil */
-    --color-surface: #ffffff; /* Fondo de tarjetas */
-    --color-text: #37474f; /* Texto oscuro */
-    --color-muted: #78909c; /* Texto secundario/apagado */
+    /* Superficies y Texto */
+    --color-background: #f4f6f9; /* Fondo de página */
+    --color-surface: #ffffff;    /* Fondo de tarjetas */
+    --color-text: #37474f;        /* Texto oscuro principal */
+    --color-muted: #78909c;       /* Texto secundario/apagado */
+    --color-border-light: #e0e0e0; /* Borde ligero */
 
+    /* Diseño */
     --border-radius: 10px;
-    --box-shadow-subtle: 0 4px 12px rgba(0, 0, 0, 0.08); /* Sombra más suave y moderna */
+    --box-shadow-subtle: 0 4px 12px rgba(0, 0, 0, 0.08);
     --box-shadow-hover: 0 8px 16px rgba(0, 0, 0, 0.15);
 }
 
+/* Reset Profesional */
 * {
-    /* Mantiene el padding y el borde dentro del ancho y alto total */
     box-sizing: border-box; 
 }
 
 body {
-    /* Se utiliza 'Roboto' si está disponible, sino otras fuentes estándar */
     font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif; 
     line-height: 1.6;
     margin: 0;
@@ -33,29 +36,42 @@ body {
     color: var(--color-text);
 }
 
+/* Tipografía */
+h1, h3 {
+    color: var(--color-primary-dark);
+    margin-top: 0; 
+}
+.muted {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+.lead {
+    font-size: 0.95rem;
+    color: var(--color-muted);
+}
+.small-text {
+    font-size: 0.8rem !important;
+    text-align: center;
+}
+
+
+/* ========================================= */
+/* 2. LAYOUT GENERAL Y ESTRUCTURA */
+/* ========================================= */
 .container {
-    max-width: 1280px; /* Un poco más ancho */
+    max-width: 1280px; 
     margin: 0 auto;
     padding: 0 24px;
 }
 
-h1, h3 {
-    color: var(--color-primary-dark);
-    /* Remueve el margen superior por defecto de los encabezados */
-    margin-top: 0; 
-}
-
-
-/* ========================================= */
-/* 2. ENCABEZADO Y MARCA (HEADER) */
-/* ========================================= */
+/* 2.1 ENCABEZADO Y NAVEGACIÓN */
 header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 20px 0;
-    border-bottom: 1px solid #e0e0e0; /* Borde más suave */
-    margin-bottom: 30px; /* Más espacio */
+    border-bottom: 1px solid var(--color-border-light); 
+    margin-bottom: 30px; 
 }
 
 .brand {
@@ -66,10 +82,9 @@ header {
 .logo {
     min-width: 45px;
     height: 45px;
-    /* Fondo con gradiente para un toque moderno */
     background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark)); 
     color: white;
-    border-radius: 50%; /* Circular */
+    border-radius: 50%; 
     display: flex;
     justify-content: center;
     align-items: center;
@@ -79,54 +94,88 @@ header {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.lead {
-    font-size: 0.95rem;
-    color: var(--color-muted);
-}
-
 .actions button {
-    margin-left: 15px; /* Más espacio entre botones */
+    margin-left: 15px; 
+}
+
+.auth-greeting {
+    margin-right: 15px;
+    font-weight: bold;
+    color: var(--color-text);
+}
+
+/* 2.2 CONTENIDO PRINCIPAL (GRID) */
+.grid {
+    display: grid;
+    /* 3/2 -> 60% / 40% */
+    grid-template-columns: 3fr 2fr; 
+    gap: 40px; 
+}
+
+/* 2.3 PIE DE PÁGINA */
+footer {
+    padding: 20px 0;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    border-top: 1px solid var(--color-border-light);
+    margin-top: 40px;
+}
+
+footer a {
+    color: var(--color-primary);
+    text-decoration: none;
+    margin: 0 5px;
 }
 
 /* ========================================= */
-/* 3. ESTILOS DE COMPONENTES (CARD, BUTTON, INPUT) */
+/* 3. COMPONENTES REUTILIZABLES */
 /* ========================================= */
+
+/* 3.1 TARJETAS (Cards) */
 .card {
     background-color: var(--color-surface);
-    padding: 25px; /* Más padding */
+    padding: 25px; 
     border-radius: var(--border-radius);
     box-shadow: var(--box-shadow-subtle);
     transition: box-shadow 0.3s;
     margin-bottom: 25px;
 }
 
-/* 3.1 BOTONES */
+/* 3.2 BOTONES */
 .btn, .ghost {
-    display: inline-flex; /* Permite alinear texto e icono */
+    display: inline-flex; 
     align-items: center;
-    padding: 12px 20px; /* Más relleno, menos alto */
+    padding: 12px 20px; 
     border-radius: var(--border-radius);
     cursor: pointer;
     font-weight: 600;
-    transition: all 0.2s; /* Transición más completa */
+    transition: all 0.2s; 
     text-decoration: none;
-    border: 1px solid transparent; /* Base para botones sólidos */
+    border: 1px solid transparent; 
 }
 
 .btn i {
-    margin-right: 8px; /* Espacio para iconos */
+    margin-right: 8px; 
     font-size: 1.1rem;
 }
 
+/* Primary */
 .btn-primary, .btn {
     background-color: var(--color-primary);
     color: var(--color-surface);
     border-color: var(--color-primary);
 }
-
 .btn-primary:hover, .btn:hover {
     background-color: var(--color-primary-dark);
     border-color: var(--color-primary-dark);
+}
+
+/* Secondary/Ghost */
+.btn-secondary {
+    background-color: var(--color-secondary);
+    color: var(--color-surface);
+    border-color: var(--color-secondary);
 }
 
 .ghost {
@@ -134,19 +183,29 @@ header {
     color: var(--color-primary);
     border: 1px solid var(--color-primary);
 }
-
 .ghost:hover {
-    background-color: rgba(92, 107, 192, 0.08); /* Color hover más suave */
+    background-color: rgba(92, 107, 192, 0.08); 
 }
 
-/* Botón de ancho completo */
+/* Success */
+.btn-success {
+    background-color: var(--color-success);
+    color: var(--color-surface);
+    border-color: var(--color-success);
+}
+.btn-success:hover {
+    background-color: #43a047;
+    border-color: #43a047;
+}
+
+/* Utilidad */
 .full-width {
     width: 100%;
     justify-content: center;
     margin-top: 15px !important;
 }
 
-/* 3.2 FORMULARIOS */
+/* 3.3 FORMULARIOS (Inputs, Selects, Textareas) */
 label {
     display: block;
     margin-top: 15px;
@@ -160,8 +219,8 @@ input:not([type="checkbox"]):not([type="radio"]),
 select, 
 textarea {
     width: 100%;
-    padding: 12px 10px; /* Más padding vertical */
-    border: 1px solid #cfd8dc; /* Borde más sutil */
+    padding: 12px 10px; 
+    border: 1px solid #cfd8dc; 
     border-radius: var(--border-radius);
     transition: border-color 0.3s, box-shadow 0.3s;
     box-sizing: border-box; 
@@ -169,61 +228,31 @@ textarea {
 
 input:focus, select:focus, textarea:focus {
     border-color: var(--color-primary);
-    /* Sombra para indicar enfoque */
     box-shadow: 0 0 0 2px rgba(92, 107, 192, 0.2); 
     outline: none;
 }
 
-.muted {
-    color: var(--color-muted);
-    font-size: 0.9rem;
-}
-
-.small-text {
-    font-size: 0.8rem !important;
-    text-align: center;
-}
 
 /* ========================================= */
-/* 4. LAYOUT PRINCIPAL (GRID) */
+/* 4. MÓDULOS ESPECÍFICOS DE LA APLICACIÓN */
 /* ========================================= */
-.grid {
-    display: grid;
-    /* Proporción 3/2 (o 60% / 40%) para contenido principal vs. sidebar */
-    grid-template-columns: 3fr 2fr; 
-    gap: 40px; /* Más espacio entre columnas */
+
+/* 4.1 LISTA DE MENTORES */
+.mentors {
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
 }
 
-/* 4.1 BUSCADOR */
-.search-row {
-    display: flex;
-    gap: 15px;
-    align-items: center;
-    padding: 0; /* Remueve el padding para que los inputs se vean mejor */
-    /* La tarjeta .card ya tiene padding, pero este div no debe tenerlo */
-}
-
-.search-row input {
-    flex-grow: 1; 
-    border: 1px solid #e0e0e0; /* Borde específico para input de búsqueda */
-    padding: 10px 15px;
-}
-
-.search-row select {
-    width: 30%; 
-    min-width: 180px; /* Un poco más de espacio para el select */
-}
-
-/* 4.2 LISTA DE MENTORES */
 .mentor-card {
-    /* Estilo de tarjeta individual para la lista */
     background-color: var(--color-surface);
     padding: 20px;
     border-radius: var(--border-radius);
     box-shadow: var(--box-shadow-subtle);
-    border-left: 5px solid var(--color-primary); /* Barra lateral de color */
+    border-left: 5px solid var(--color-primary); 
     transition: transform 0.2s, box-shadow 0.2s;
-    margin-bottom: 15px;
+    margin-bottom: 5px;
 }
 
 .mentor-card:hover {
@@ -231,33 +260,26 @@ input:focus, select:focus, textarea:focus {
     box-shadow: var(--box-shadow-hover);
 }
 
-.mentors {
-    /* Display grid para la lista de mentores */
-    display: grid; 
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
-    margin-top: 20px;
+/* 4.2 BUSCADOR Y FILTROS */
+.search-row {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    padding: 0;
 }
 
-/* 4.3 PIE DE PÁGINA */
-footer {
-    padding: 20px 0;
-    text-align: center;
-    font-size: 0.85rem;
-    color: var(--color-muted);
-    border-top: 1px solid #e0e0e0;
-    margin-top: 40px;
+.search-row input {
+    flex-grow: 1; 
+    border: 1px solid var(--color-border-light); 
+    padding: 10px 15px;
 }
 
-footer a {
-    color: var(--color-primary);
-    text-decoration: none;
-    margin: 0 5px;
+.search-row select {
+    width: 30%; 
+    min-width: 180px; 
 }
 
-/* ========================================= */
-/* 5. SISTEMA DE RATING (Estrellas) */
-/* ========================================= */
+/* 4.3 SISTEMA DE RATING */
 .stars {
     display: flex;
     margin: 8px 0;
@@ -275,28 +297,24 @@ footer a {
     color: var(--color-warning); 
 }
 
-
-/* ========================================= */
-/* 6. MODAL */
-/* ========================================= */
+/* 4.4 MODAL */
 .modal-backdrop {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.6); /* Fondo más oscuro */
+    background-color: rgba(0, 0, 0, 0.6); 
     display: none; 
     justify-content: center;
     align-items: center;
     z-index: 1000;
-    transition: opacity 0.3s;
 }
 
 .modal {
     max-width: 500px;
     width: 90%;
-    padding: 30px; /* Más padding interno */
+    padding: 30px; 
 }
 
 .close-modal {
@@ -306,11 +324,80 @@ footer a {
 }
 
 /* ========================================= */
-/* 7. DISEÑO RESPONSIVO */
+/* 5. ESTADOS Y PANTALLAS DE AUTENTICACIÓN */
+/* ========================================= */
+
+/* 5.1 ESTADO DE BOTONES */
+.btn-disabled, 
+.btn[disabled] {
+    background-color: var(--color-muted);
+    color: #666;
+    cursor: not-allowed;
+    opacity: 0.8;
+    box-shadow: none;
+    border-color: var(--color-muted);
+}
+.btn-disabled:hover,
+.btn[disabled]:hover {
+    background-color: var(--color-muted);
+}
+
+/* 5.2 PANTALLA DE BIENVENIDA (Login/Registro) */
+#welcomeScreen {
+    display: flex; 
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    min-height: calc(100vh - 150px); 
+}
+
+.intro-card {
+    max-width: 600px;
+    text-align: center;
+    padding: 40px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.auth-options {
+    margin: 30px 0;
+    padding: 20px;
+    border: 1px solid rgba(92, 107, 192, 0.2);
+    border-radius: var(--border-radius);
+    background-color: rgba(92, 107, 192, 0.03); /* Fondo muy suave */
+}
+
+.auth-options .btn {
+    margin: 10px;
+    min-width: 250px;
+}
+
+.info-teaser {
+    margin-top: 30px;
+    text-align: left;
+}
+.info-teaser ul {
+    list-style: none;
+    padding-left: 0;
+}
+.info-teaser li {
+    padding: 5px 0 5px 25px;
+    position: relative;
+}
+.info-teaser li::before {
+    content: 'check_circle';
+    font-family: 'Material Icons';
+    position: absolute;
+    left: 0;
+    color: var(--color-success);
+}
+
+
+/* ========================================= */
+/* 6. RESPONSIVE DESIGN (Media Queries) */
 /* ========================================= */
 @media (max-width: 1024px) {
     .grid {
-        /* Pila la barra lateral debajo del contenido principal en tabletas */
+        /* Pila la barra lateral debajo del contenido principal */
         grid-template-columns: 1fr;
         gap: 20px;
     }
@@ -325,7 +412,7 @@ footer a {
     
     .actions {
         margin-top: 15px;
-        /* Asegura que los botones se apilen o usen todo el ancho en móviles */
+        
         width: 100%; 
     }
 
@@ -347,3 +434,58 @@ footer a {
         padding: 0 15px;
     }
 }
+/* Tarjeta de Mentor — CENTRADA COMO EN LA IMAGEN */
+.mentor-card {
+    background-color: var(--color-surface);
+    padding: 22px;
+    width: 100%;
+    max-width: 300px;           /* ⭐ Coincide con el diseño */
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow-subtle);
+    border-left: 5px solid var(--color-primary);
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    /* ⭐ Centrado perfecto */
+    display: flex;
+    flex-direction: column;
+    align-items: center;        /* Centra horizontalmente */
+    text-align: center;         /* Centra textos */
+    gap: 8px;
+}
+/* Layout 2 columnas como en la imagen */
+.page-container {
+    display: flex;
+    flex-direction: row;
+    gap: 40px;
+    padding: 20px;
+}
+
+/* Columna izquierda */
+.left-column {
+    flex: 1;
+    max-width: 450px;
+}
+
+/* Columna derecha */
+.right-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Lista de mentores como columna debajo del texto */
+.mentors {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    margin-top: 20px;
+}
+
+/* Todas las tarjetas de mentor del mismo ancho */
+.mentor-card {
+    width: 100%;
+    max-width: 420px;
+}
+
