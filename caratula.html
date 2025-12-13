@@ -59,7 +59,23 @@
             </div>
         </div>
     </section>
+    <!doctype html>
 
+        
+<body>
+<div class="container">
+
+  
+
+  <!-- PANEL -->
+  <section id="mentorPanel" class="card" style="display:none">
+    <h2>Solicitudes recibidas</h2>
+
+    <ul id="mentorRequests" class="requests"></ul>
+  </section>
+
+
+</div>
 
     <!-- =============================== -->
     <!-- CONTENIDO PRINCIPAL             -->
@@ -110,7 +126,18 @@
 
                     <ul id="upcoming"></ul>
 
-                    <button class="ghost full-width">Ver calendario completo</button>
+                    
+
+<a 
+  href="https://calendar.google.com/calendar/u/0/r/eventedit"
+  target="_blank"
+  rel="noopener noreferrer"
+  class="btn btn-primary full-width"
+>
+  <i class="material-icons">event_available</i>
+  Agendar en Google Calendar
+</a>
+
                 </div>
 
                 <!-- Solicitar mentoría -->
@@ -124,8 +151,11 @@
                     <input type="datetime-local" id="sessionDate" />
 
                     <button class="btn btn-success full-width" id="btn-request">
-                        Enviar solicitud
+  Enviar solicitud
+</button>
+
                     </button>
+                    
                 </div>
 
                 <!-- Valorar mentoría -->
@@ -165,12 +195,18 @@
     <!-- =============================== -->
     <!-- PIE DE PÁGINA                   -->
     <!-- =============================== -->
-    <footer>
-        <p>&copy; 2025 Mentoría entre Estudiantes. Diseño responsivo y accesible.</p>
-        <a href="#">Privacidad</a> | <a href="#">Términos</a>
-    </footer>
+    <!-- PANEL DEL MENTOR -->
+<section id="mentorPanel" class="card" style="display:none">
+  <h3><i class="material-icons">inbox</i> Solicitudes recibidas</h3>
+  <p class="muted">Mentorías solicitadas por estudiantes</p>
 
-</div>
+  <ul id="mentorRequests" class="request-list"></ul>
+
+  <button class="btn btn-secondary full-width" id="btnMentorLogout">
+    Cerrar sesión de mentor
+  </button>
+</section>
+
 
 
 <!-- =============================== -->
@@ -234,6 +270,7 @@
         </div>
     </div>
 </template>
+
 
 
 <!-- =============================== -->

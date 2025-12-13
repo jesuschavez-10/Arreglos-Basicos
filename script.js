@@ -450,3 +450,164 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initializeApp();
 });
+document.getElementById("btn-request").addEventListener("click", () => {
+  const mentor = selectMentor.value;
+  const fecha = sessionDate.value;
+
+  if (!mentor || !fecha) {
+    alert("Selecciona mentor y fecha");
+    return;
+  }
+
+  abrirGoogleCalendar(fecha, mentor, "Asesoría académica");
+});
+const solicitud = {
+  estudiante: usuarioActivo.email,
+  mentor: selectMentor.value,
+  fecha: sessionDate.value,
+  estado: "pendiente"
+};
+function registrarMentor() {
+const mentor = {
+nombre: mentorName.value,
+email: mentorEmail.value,
+area: mentorArea.value
+};
+
+
+localStorage.setItem('mentorActivo', JSON.stringify(mentor));
+alert('Registro de mentor exitoso');
+mostrarPanelMentor();
+}
+function mostrarPanelMentor() {
+const mentor = JSON.parse(localStorage.getItem('mentorActivo'));
+if (!mentor) return;
+
+
+mentorRegister.style.display = 'none';
+mentorPanel.style.display = 'block';
+
+
+cargarSolicitudesMentor(mentor.email);
+}
+/* ========================================= */
+/* FIX DEFINITIVO BOTÓN CREAR PERFIL         */
+/* ========================================= */
+
+document.body.addEventListener('click', (e) => {
+  const btn = e.target.closest('#btn-create-profile');
+  if (!btn) return;
+
+  const result = showModal("Crear Perfil", "", true);
+  if (!result) return;
+
+  const { modalElement, closeModal } = result;
+  const registerForm = modalElement.querySelector('#registerForm');
+
+  if (!registerForm) return;
+
+  registerForm.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+
+    const firstName = registerForm.querySelector('#regName').value.trim();
+    const email = registerForm.querySelector('#regEmail').value.trim();
+    const age = registerForm.querySelector('#regAge').value.trim();
+    const birthYear = registerForm.querySelector('#regYear').value.trim();
+
+    if (!firstName || !email || !age || !birthYear) {
+      showModal("Error", "Completa todos los campos obligatorios");
+      return;
+    }
+
+    // 🔒 respetando tu flujo actual
+    isAuthenticated = true;
+    userName = firstName;
+    usuarioActivo = { email };
+
+    closeModal();
+    updateAuthState();
+  });
+});
+// Mostrar panel del mentor luego del registro
+document.getElementById('btnMentorRegister').addEventListener('click', () => {
+  const name = mentorName.value.trim();
+  const email = mentorEmail.value.trim();
+  const area = mentorArea.value.trim();
+
+  if (!name || !email || !area) return;
+
+  const mentorPanel = document.getElementById('mentorPanel');
+  const mentorRequests = document.getElementById('mentorRequests');
+
+  // Simulación de solicitudes
+  mentorRequests.innerHTML = `
+    <li>Juan Pérez - Matemática I</li>
+    <li>Ana Torres - Programación Básica</li>
+  `;
+
+  mentorPanel.style.display = 'block';
+});
+
+// Cerrar sesión de mentor
+document.getElementById('btnMentorLogout').addEventListener('click', () => {
+  document.getElementById('mentorPanel').style.display = 'none';
+  document.getElementById('mentorRequests').innerHTML = '';
+});
+/* =============================== */
+/* ACCESO Y PANEL DEL MENTOR       */
+/* =============================== */
+
+const btnMentorAccess = document.getElementById('btnMentorAccess');
+const mentorPanel = document.getElementById('mentorPanel');
+const mentorRequests = document.getElementById('mentorRequests');
+
+btnMentorAccess?.addEventListener('click', () => {
+  const tpl = document.getElementById('mentorModalTpl');
+  document.body.append(tpl.content.cloneNode(true));
+
+  document.getElementById('btnMentorLogin').onclick = () => {
+    const name = mentorName.value.trim();
+    const email = mentorEmail.value.trim();
+    const area = mentorArea.value.trim();
+
+    if (!name || !email || !area) return;
+
+    localStorage.setItem('mentorActivo', JSON.stringify({ name, email, area }));
+    document.querySelector('.modal-backdrop').remove();
+    mostrarPanelMentor();
+  };
+
+  document.getElementById('closeMentorModal').onclick = () =>
+    document.querySelector('.modal-backdrop').remove();
+});
+
+function mostrarPanelMentor() {
+  mentorPanel.style.display = 'block';
+  cargarSolicitudesMentor();
+}
+
+function cargarSolicitudesMentor() {
+  mentorRequests.innerHTML = '';
+
+  // solicitudes simuladas
+  const solicitudes = [
+    { estudiante: 'Juan Pérez', curso: 'Matemática I' },
+    { estudiante: 'Ana Torres', curso: 'Programación Básica' }
+  ];
+
+  solicitudes.forEach(s => {
+    const li = document.createElement('li');
+    li.textContent = `${s.estudiante} - ${s.curso}`;
+    mentorRequests.appendChild(li);
+  });
+}
+
+document.getElementById('btnMentorLogout')?.addEventListener('click', () => {
+  mentorPanel.style.display = 'none';
+  localStorage.removeItem('mentorActivo');
+});
+
+/* Auto-login mentor */
+if (localStorage.getItem('mentorActivo')) {
+  mostrarPanelMentor();
+}
